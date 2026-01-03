@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create New Trip - GlobeTrotter</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <style>
+        /* Additional styles for create trip page */
+        .create-trip-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .progress-steps::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: #e9ecef;
+            z-index: 1;
+        }
+
+        .step {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            flex: 1;
+        }
+
+        .step-circle {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: #e9ecef;
+            color: #6c757d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-weight: bold;
+            border: 3px solid white;
+        }
+
+        .step.active .step-circle {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .step.completed .step-circle {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .step-title {
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        .step.active .step-title {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .form-section {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .form-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .form-section-header {
+            margin-bottom: 30px;
+        }
+
+        .form-section-header h2 {
+            color: var(--dark-color);
+            margin-bottom: 10px;
+        }
+
+        .form-section-header p {
+            color: var(--gray-color);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .photo-upload {
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 20px;
+        }
+
+        .photo-upload:hover {
+            border-color: var(--primary-color);
+            background: rgba(67, 97, 238, 0.05);
+        }
+
+        .photo-upload i {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .photo-preview {
+            margin-top: 20px;
+            display: none;
+        }
+
+        .photo-preview img {
+            max-width: 200px;
+            border-radius: 10px;
+        }
+
+        .cities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .city-card {
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .city-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .city-card.selected {
+            border-color: var(--primary-color);
+            background: rgba(67, 97, 238, 0.1);
+        }
+
+        .city-card i {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .city-card h4 {
+            margin-bottom: 5px;
+        }
+
+        .city-card p {
+            color: var(--gray-color);
+            font-size: 0.9rem;
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 45px 12px 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 25px;
+            font-size: 1rem;
+        }
+
+        .search-box button {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--gray-color);
+            cursor: pointer;
+        }
+
+        .search-results {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .search-result-item {
+            padding: 15px;
+            border-bottom: 1px solid #dee2e6;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .search-result-item:hover {
+            background: #f8f9fa;
+        }
+
+        .selected-cities {
+            margin-top: 30px;
+        }
+
+        .selected-city-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .city-dates {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .date-input {
+            padding: 8px 12px;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .budget-input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .budget-input-group input {
+            flex: 1;
+        }
+
+        .budget-preview {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+
+        .budget-breakdown {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .budget-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #dee2e6;
+        }
+
+        .form-navigation {
+            display: flex;
+            gap: 10px;
+        }
+
+        .step-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--gray-color);
+            font-size: 0.9rem;
+        }
+
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loader i {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .validation-error {
+            color: var(--danger-color);
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .has-error input,
+        .has-error textarea,
+        .has-error .flatpickr-input {
+            border-color: var(--danger-color) !important;
+        }
+
+        .trip-success {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+
+        .trip-success i {
+            font-size: 4rem;
+            color: var(--success-color);
+            margin-bottom: 20px;
+        }
+
+        .trip-success h2 {
+            margin-bottom: 15px;
+            color: var(--dark-color);
+        }
+
+        .trip-success p {
+            color: var(--gray-color);
+            margin-bottom: 30px;
+        }
+
+        .success-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body class="dashboard">
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2><i class="fas fa-globe-americas"></i> GlobeTrotter</h2>
+        </div>
+        
+        <div class="sidebar-nav">
+            <ul>
+                <li>
+                    <a href="dashboard.html">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="my-trips.html">
+                        <i class="fas fa-suitcase"></i>
+                        <span>My Trips</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="create-trip.html" class="active">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>New Trip</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="explore.html">
+                        <i class="fas fa-compass"></i>
+                        <span>Explore</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="create-trip-container">
+            <!-- Progress Steps -->
+            <div class="progress-steps">
+                <div class="step active" data-step="1">
+                    <div class="step-circle">1</div>
+                    <div class="step-title">Trip Details</div>
+                </div>
+                <div class="step" data-step="2">
+                    <div class="step-circle">2</div>
+                    <div class="step-title">Destinations</div>
+                </div>
+                <div class="step" data-step="3">
+                    <div class="step-circle">3</div>
+                    <div class="step-title">Budget</div>
+                </div>
+                <div class="step" data-step="4">
+                    <div class="step-circle">4</div>
+                    <div class="step-title">Review</div>
+                </div>
+            </div>
+
+            <!-- Step 1: Trip Details -->
+            <div class="form-section active" id="step1">
+                <div class="form-section-header">
+                    <h2>Trip Details</h2>
+                    <p>Start by giving your trip a name and setting the dates</p>
+                </div>
+
+                <form id="tripDetailsForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="tripName">Trip Name *</label>
+                            <input type="text" id="tripName" placeholder="e.g., European Adventure 2024" required>
+                            <div class="validation-error" id="tripNameError">Please enter a trip name</div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="startDate">Start Date *</label>
+                            <input type="text" id="startDate" class="date-input" placeholder="Select start date" required readonly>
+                            <div class="validation-error" id="startDateError">Please select a start date</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="endDate">End Date *</label>
+                            <input type="text" id="endDate" class="date-input" placeholder="Select end date" required readonly>
+                            <div class="validation-error" id="endDateError">Please select an end date</div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="tripDescription">Description</label>
+                            <textarea id="tripDescription" rows="4" placeholder="Describe your trip..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Trip Cover Photo</label>
+                        <div class="photo-upload" id="photoUpload">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <h4>Upload Cover Photo</h4>
+                            <p>Drag & drop or click to browse</p>
+                            <input type="file" id="coverPhoto" accept="image/*" style="display: none;">
+                        </div>
+                        <div class="photo-preview" id="photoPreview">
+                            <img id="previewImage" src="#" alt="Preview">
+                            <button type="button" class="btn btn-danger btn-sm" onclick="removePhoto()">
+                                <i class="fas fa-trash"></i> Remove
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <div class="step-indicator">
+                            <span>Step 1 of 4</span>
+                        </div>
+                        <div class="form-navigation">
+                            <button type="button" class="btn btn-outline" onclick="goToStep(2)">
+                                Next <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Step 2: Destinations -->
+            <div class="form-section" id="step2">
+                <div class="form-section-header">
+                    <h2>Add Destinations</h2>
+                    <p>Choose the cities you want to visit on your trip</p>
+                </div>
+
+                <div class="search-box">
+                    <input type="text" id="citySearch" placeholder="Search for cities...">
+                    <button type="button" onclick="searchCities()">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+
+                <div class="search-results" id="searchResults">
+                    <!-- Search results will appear here -->
+                </div>
+
+                <div class="selected-cities">
+                    <h3>Selected Cities</h3>
+                    <div id="selectedCitiesList">
+                        <p class="no-cities">No cities added yet. Search and add cities above.</p>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <div class="step-indicator">
+                        <span>Step 2 of 4</span>
+                    </div>
+                    <div class="form-navigation">
+                        <button type="button" class="btn btn-outline" onclick="goToStep(1)">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                        <button type="button" class="btn btn-primary" onclick="goToStep(3)">
+                            Next <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Budget -->
+            <div class="form-section" id="step3">
+                <div class="form-section-header">
+                    <h2>Set Your Budget</h2>
+                    <p>Plan your expenses for accommodation, transport, and activities</p>
+                </div>
+
+                <div class="budget-preview">
+                    <h3>Estimated Total: <span id="totalBudget">$0</span></h3>
+                    <div class="budget-breakdown" id="budgetBreakdown">
+                        <!-- Budget breakdown will appear here -->
+                    </div>
+                </div>
+
+                <div id="cityBudgets">
+                    <!-- City budget inputs will be generated here -->
+                </div>
+
+                <div class="form-group">
+                    <label for="dailyExpenses">Daily Expenses Estimate</label>
+                    <div class="budget-input-group">
+                        <span>$</span>
+                        <input type="number" id="dailyExpenses" min="0" value="50" step="10">
+                        <span>per day per person</span>
+                    </div>
+                    <small>Includes meals, local transport, and miscellaneous expenses</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="totalBudgetInput">Total Trip Budget</label>
+                    <div class="budget-input-group">
+                        <span>$</span>
+                        <input type="number" id="totalBudgetInput" min="0" value="0" step="100">
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <div class="step-indicator">
+                        <span>Step 3 of 4</span>
+                    </div>
+                    <div class="form-navigation">
+                        <button type="button" class="btn btn-outline" onclick="goToStep(2)">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                        <button type="button" class="btn btn-primary" onclick="goToStep(4)">
+                            Next <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 4: Review -->
+            <div class="form-section" id="step4">
+                <div class="form-section-header">
+                    <h2>Review Your Trip</h2>
+                    <p>Check all details before creating your trip</p>
+                </div>
+
+                <div class="trip-summary">
+                    <div class="summary-card">
+                        <h3>Trip Information</h3>
+                        <div class="summary-item">
+                            <span>Name:</span>
+                            <span id="reviewTripName">-</span>
+                        </div>
+                        <div class="summary-item">
+                            <span>Dates:</span>
+                            <span id="reviewDates">-</span>
+                        </div>
+                        <div class="summary-item">
+                            <span>Duration:</span>
+                            <span id="reviewDuration">-</span>
+                        </div>
+                        <div class="summary-item">
+                            <span>Description:</span>
+                            <span id="reviewDescription">-</span>
+                        </div>
+                    </div>
+
+                    <div class="summary-card">
+                        <h3>Destinations</h3>
+                        <div id="reviewDestinations">
+                            <p class="no-data">No destinations added</p>
+                        </div>
+                    </div>
+
+                    <div class="summary-card">
+                        <h3>Budget Summary</h3>
+                        <div class="summary-item">
+                            <span>Total Budget:</span>
+                            <span id="reviewTotalBudget">$0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span>Daily Average:</span>
+                            <span id="reviewDailyAverage">$0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <div class="step-indicator">
+                        <span>Step 4 of 4</span>
+                    </div>
+                    <div class="form-navigation">
+                        <button type="button" class="btn btn-outline" onclick="goToStep(3)">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                        <button type="button" class="btn btn-success" onclick="createTrip()">
+                            <i class="fas fa-check"></i> Create Trip
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div class="loader" id="loadingState">
+                <i class="fas fa-spinner"></i>
+                <h3>Creating your trip...</h3>
+                <p>Please wait while we set everything up</p>
+            </div>
+
+            <!-- Success State -->
+            <div class="trip-success" id="successState">
+                <i class="fas fa-check-circle"></i>
+                <h2>Trip Created Successfully!</h2>
+                <p>Your trip has been created and is ready for planning</p>
+                <div class="success-actions">
+                    <button class="btn btn-outline" onclick="viewItinerary()">
+                        <i class="fas fa-map"></i> View Itinerary
+                    </button>
+                    <button class="btn btn-primary" onclick="addActivities()">
+                        <i class="fas fa-plus"></i> Add Activities
+                    </button>
+                    <button class="btn btn-secondary" onclick="goToDashboard()">
+                        <i class="fas fa-home"></i> Back to Dashboard
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script>
+        // Global variables
+        let currentStep = 1;
+        let selectedCities = [];
+        let createdTripId = null;
+
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDatePickers();
+            setupEventListeners();
+            loadPopularCities();
+            updateStepIndicator();
+        });
+
+        function initializeDatePickers() {
+            flatpickr("#startDate", {
+                dateFormat: "Y-m-d",
+                minDate: "today",
+                onChange: function(selectedDates, dateStr) {
+                    const endDatePicker = document.querySelector("#endDate")._flatpickr;
+                    if (endDatePicker) {
+                        endDatePicker.set("minDate", dateStr);
+                    }
+                    validateDates();
+                }
+            });
+
+            flatpickr("#endDate", {
+                dateFormat: "Y-m-d",
+                minDate: "today",
+                onChange: validateDates
+            });
+        }
+
+        function setupEventListeners() {
+            // Photo upload
+            document.getElementById('photoUpload').addEventListener('click', function() {
+                document.getElementById('coverPhoto').click();
+            });
+
+            document.getElementById('coverPhoto').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const preview = document.getElementById('previewImage');
+                        preview.src = e.target.result;
+                        document.getElementById('photoPreview').style.display = 'block';
+                    }
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // City search
+            document.getElementById('citySearch').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    searchCities();
+                }
+            });
+
+            // Budget calculation
+            document.getElementById('dailyExpenses').addEventListener('input', calculateBudget);
+            document.getElementById('totalBudgetInput').addEventListener('input', updateTotalBudget);
+        }
+
+        function validateDates() {
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            
+            if (startDate && endDate) {
+                const start = new Date(startDate);
+                const end = new Date(endDate);
+                
+                if (end < start) {
+                    document.getElementById('endDateError').textContent = 'End date must be after start date';
+                    document.getElementById('endDateError').style.display = 'block';
+                    document.querySelector('#endDate').parentElement.classList.add('has-error');
+                    return false;
+                } else {
+                    document.getElementById('endDateError').style.display = 'none';
+                    document.querySelector('#endDate').parentElement.classList.remove('has-error');
+                }
+            }
+            return true;
+        }
+
+        function goToStep(step) {
+            // Validate current step before proceeding
+            if (step > currentStep) {
+                if (!validateCurrentStep()) {
+                    return;
+                }
+            }
+
+            // Hide all steps
+            document.querySelectorAll('.form-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Update progress steps
+            document.querySelectorAll('.step').forEach(stepEl => {
+                stepEl.classList.remove('active');
+                if (parseInt(stepEl.dataset.step) < step) {
+                    stepEl.classList.add('completed');
+                } else if (parseInt(stepEl.dataset.step) === step) {
+                    stepEl.classList.add('active');
+                }
+            });
+
+            // Show target step
+            document.getElementById(`step${step}`).classList.add('active');
+            currentStep = step;
+
+            // Update step-specific content
+            if (step === 4) {
+                updateReviewSection();
+            } else if (step === 3) {
+                calculateBudget();
+                generateCityBudgetInputs();
+            }
+
+            updateStepIndicator();
+        }
+
+        function validateCurrentStep() {
+            switch(currentStep) {
+                case 1:
+                    return validateStep1();
+                case 2:
+                    return validateStep2();
+                case 3:
+                    return validateStep3();
+                default:
+                    return true;
+            }
+        }
+
+        function validateStep1() {
+            let isValid = true;
+            const tripName = document.getElementById('tripName').value.trim();
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+
+            // Validate trip name
+            if (!tripName) {
+                document.getElementById('tripNameError').style.display = 'block';
+                document.getElementById('tripName').parentElement.classList.add('has-error');
+                isValid = false;
+            } else {
+                document.getElementById('tripNameError').style.display = 'none';
+                document.getElementById('tripName').parentElement.classList.remove('has-error');
+            }
+
+            // Validate dates
+            if (!startDate) {
+                document.getElementById('startDateError').style.display = 'block';
+                document.getElementById('startDate').parentElement.classList.add('has-error');
+                isValid = false;
+            } else {
+                document.getElementById('startDateError').style.display = 'none';
+                document.getElementById('startDate').parentElement.classList.remove('has-error');
+            }
+
+            if (!endDate) {
+                document.getElementById('endDateError').style.display = 'block';
+                document.getElementById('endDate').parentElement.classList.add('has-error');
+                isValid = false;
+            } else {
+                document.getElementById('endDateError').style.display = 'none';
+                document.getElementById('endDate').parentElement.classList.remove('has-error');
+            }
+
+            // Validate date order
+            if (startDate && endDate) {
+                isValid = isValid && validateDates();
+            }
+
+            return isValid;
+        }
+
+        function validateStep2() {
+            if (selectedCities.length === 0) {
+                alert('Please add at least one destination to your trip.');
+                return false;
+            }
+            return true;
+        }
+
+        function validateStep3() {
+            // Budget validation can be added here if needed
+            return true;
+        }
+
+        async function searchCities() {
+            const query = document.getElementById('citySearch').value.trim();
+            if (!query) return;
+
+            const resultsContainer = document.getElementById('searchResults');
+            resultsContainer.innerHTML = '<div class="searching">Searching...</div>';
+            resultsContainer.style.display = 'block';
+
+            try {
+                const response = await fetch(`http://localhost:5000/api/cities/search?q=${encodeURIComponent(query)}`);
+                const data = await response.json();
+
+                if (data.cities && data.cities.length > 0) {
+                    resultsContainer.innerHTML = data.cities.map(city => `
+                        <div class="search-result-item" onclick="addCity(${city.id}, '${city.name}', '${city.country}', ${city.cost_index})">
+                            <h5>${city.name}, ${city.country}</h5>
+                            <p>Cost Index: ${city.cost_index} • Popularity: ${city.popularity_score}%</p>
+                        </div>
+                    `).join('');
+                } else {
+                    resultsContainer.innerHTML = '<div class="no-results">No cities found. Try a different search.</div>';
+                }
+            } catch (error) {
+                resultsContainer.innerHTML = '<div class="error">Error searching cities. Please try again.</div>';
+                console.error('Search error:', error);
+            }
+        }
+
+        function loadPopularCities() {
+            // For demo purposes, show popular cities
+            const popularCities = [
+                { id: 1, name: 'Paris', country: 'France', cost_index: 1.5 },
+                { id: 2, name: 'Tokyo', country: 'Japan', cost_index: 1.8 },
+                { id: 3, name: 'New York', country: 'USA', cost_index: 2.0 },
+                { id: 4, name: 'Bali', country: 'Indonesia', cost_index: 0.8 },
+                { id: 5, name: 'London', country: 'UK', cost_index: 1.7 }
+            ];
+
+            const resultsContainer = document.getElementById('searchResults');
+            resultsContainer.innerHTML = `
+                <div class="search-section">
+                    <h4>Popular Destinations</h4>
+                    ${popularCities.map(city => `
+                        <div class="search-result-item" onclick="addCity(${city.id}, '${city.name}', '${city.country}', ${city.cost_index})">
+                            <h5>${city.name}, ${city.country}</h5>
+                            <p>Cost Index: ${city.cost_index}</p>
+                        </div>
+                    `).join('')}
+                </div>`;
+            resultsContainer.style.display = 'block';
+        }
+
+        function addCity(id, name, country, costIndex) {
+            // Check if city is already selected
+            if (selectedCities.some(city => city.id === id)) {
+                alert('This city is already added to your trip.');
+                return;
+            }
+
+            // Add city to selected list
+            const city = {
+                id: id,
+                name: name,
+                country: country,
+                cost_index: costIndex,
+                arrival_date: '',
+                departure_date: '',
+                accommodation_budget: 0,
+                transport_budget: 0
+            };
+
+            selectedCities.push(city);
+            updateSelectedCitiesList();
+            document.getElementById('searchResults').style.display = 'none';
+            document.getElementById('citySearch').value = '';
+        }
+
+        function removeCity(index) {
+            selectedCities.splice(index, 1);
+            updateSelectedCitiesList();
+        }
+
+        function updateSelectedCitiesList() {
+            const container = document.getElementById('selectedCitiesList');
+            
+            if (selectedCities.length === 0) {
+                container.innerHTML = '<p class="no-cities">No cities added yet. Search and add cities above.</p>';
+                return;
+            }
+
+            container.innerHTML = selectedCities.map((city, index) => `
+                <div class="selected-city-item">
+                    <div>
+                        <h4>${city.name}, ${city.country}</h4>
+                        <div class="city-dates">
+                            <div>
+                                <label>Arrival:</label>
+                                <input type="date" class="date-input" 
+                                       value="${city.arrival_date}"
+                                       onchange="updateCityDate(${index}, 'arrival_date', this.value)">
+                            </div>
+                            <div>
+                                <label>Departure:</label>
+                                <input type="date" class="date-input" 
+                                       value="${city.departure_date}"
+                                       onchange="updateCityDate(${index}, 'departure_date', this.value)">
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="removeCity(${index})">
+                        <i class="fas fa-times"></i> Remove
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function updateCityDate(index, field, value) {
+            selectedCities[index][field] = value;
+            calculateBudget();
+        }
+
+        function generateCityBudgetInputs() {
+            const container = document.getElementById('cityBudgets');
+            
+            if (selectedCities.length === 0) {
+                container.innerHTML = '<p>Add cities in step 2 to set budgets</p>';
+                return;
+            }
+
+            container.innerHTML = '<h3>City Budgets</h3>' + 
+                selectedCities.map((city, index) => `
+                    <div class="city-budget-section">
+                        <h4>${city.name}</h4>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Accommodation Budget ($)</label>
+                                <input type="number" 
+                                       min="0" 
+                                       value="${city.accommodation_budget}"
+                                       oninput="updateCityBudget(${index}, 'accommodation_budget', this.value)">
+                            </div>
+                            <div class="form-group">
+                                <label>Transport Budget ($)</label>
+                                <input type="number" 
+                                       min="0" 
+                                       value="${city.transport_budget}"
+                                       oninput="updateCityBudget(${index}, 'transport_budget', this.value)">
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+        }
+
+        function updateCityBudget(index, field, value) {
+            selectedCities[index][field] = parseFloat(value) || 0;
+            calculateBudget();
+        }
+
+        function calculateBudget() {
+            const dailyExpenses = parseFloat(document.getElementById('dailyExpenses').value) || 0;
+            
+            // Calculate total days
+            let totalDays = 0;
+            let accommodationTotal = 0;
+            let transportTotal = 0;
+            
+            selectedCities.forEach(city => {
+                if (city.arrival_date && city.departure_date) {
+                    const arrival = new Date(city.arrival_date);
+                    const departure = new Date(city.departure_date);
+                    const daysInCity = Math.ceil((departure - arrival) / (1000 * 60 * 60 * 24));
+                    totalDays += daysInCity;
+                }
+                accommodationTotal += city.accommodation_budget || 0;
+                transportTotal += city.transport_budget || 0;
+            });
+
+            const mealsTotal = totalDays * dailyExpenses;
+            const estimatedTotal = accommodationTotal + transportTotal + mealsTotal;
+
+            // Update display
+            document.getElementById('totalBudget').textContent = `$${estimatedTotal.toFixed(2)}`;
+            document.getElementById('totalBudgetInput').value = estimatedTotal;
+
+            // Update breakdown
+            const breakdown = document.getElementById('budgetBreakdown');
+            breakdown.innerHTML = `
+                <div class="budget-item">
+                    <div>Accommodation</div>
+                    <div>$${accommodationTotal.toFixed(2)}</div>
+                </div>
+                <div class="budget-item">
+                    <div>Transport</div>
+                    <div>$${transportTotal.toFixed(2)}</div>
+                </div>
+                <div class="budget-item">
+                    <div>Meals & Daily</div>
+                    <div>$${mealsTotal.toFixed(2)}</div>
+                </div>
+            `;
+        }
+
+        function updateTotalBudget() {
+            const total = parseFloat(document.getElementById('totalBudgetInput').value) || 0;
+            document.getElementById('totalBudget').textContent = `$${total.toFixed(2)}`;
+        }
+
+        function updateReviewSection() {
+            // Trip info
+            document.getElementById('reviewTripName').textContent = document.getElementById('tripName').value;
+            
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            document.getElementById('reviewDates').textContent = `${formatDate(startDate)} - ${formatDate(endDate)}`;
+            
+            // Calculate duration
+            if (startDate && endDate) {
+                const start = new Date(startDate);
+                const end = new Date(endDate);
+                const duration = Math.ceil((end - start) / (1000 * 60 * 60 * 24)) + 1;
+                document.getElementById('reviewDuration').textContent = `${duration} days`;
+            }
+            
+            document.getElementById('reviewDescription').textContent = 
+                document.getElementById('tripDescription').value || 'No description';
+
+            // Destinations
+            const destinationsContainer = document.getElementById('reviewDestinations');
+            if (selectedCities.length === 0) {
+                destinationsContainer.innerHTML = '<p class="no-data">No destinations added</p>';
+            } else {
+                destinationsContainer.innerHTML = selectedCities.map(city => `
+                    <div class="review-destination">
+                        <strong>${city.name}, ${city.country}</strong>
+                        <div>${city.arrival_date ? formatDate(city.arrival_date) : 'TBD'} - 
+                             ${city.departure_date ? formatDate(city.departure_date) : 'TBD'}</div>
+                        <small>Accommodation: $${city.accommodation_budget} • Transport: $${city.transport_budget}</small>
+                    </div>
+                `).join('');
+            }
+
+            // Budget
+            const totalBudget = parseFloat(document.getElementById('totalBudgetInput').value) || 0;
+            const dailyExpenses = parseFloat(document.getElementById('dailyExpenses').value) || 0;
+            document.getElementById('reviewTotalBudget').textContent = `$${totalBudget.toFixed(2)}`;
+            document.getElementById('reviewDailyAverage').textContent = `$${dailyExpenses.toFixed(2)}`;
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return 'TBD';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { 
+                month: 'short', 
+                day: 'numeric', 
+                year: 'numeric' 
+            });
+        }
+
+        async function createTrip() {
+            // Show loading state
+            document.querySelectorAll('.form-section').forEach(s => s.style.display = 'none');
+            document.getElementById('loadingState').style.display = 'block';
+
+            try {
+                // Get trip data
+                const tripData = {
+                    name: document.getElementById('tripName').value,
+                    description: document.getElementById('tripDescription').value,
+                    start_date: document.getElementById('startDate').value,
+                    end_date: document.getElementById('endDate').value,
+                    total_budget: parseFloat(document.getElementById('totalBudgetInput').value) || 0
+                };
+
+                // Get user from localStorage
+                const user = JSON.parse(localStorage.getItem('user'));
+                if (!user) {
+                    throw new Error('User not logged in');
+                }
+
+                // Create trip via API
+                const response = await fetch('http://localhost:5000/api/trips', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify(tripData)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    createdTripId = result.trip_id;
+                    
+                    // Add stops for each city
+                    for (const city of selectedCities) {
+                        await addStopToTrip(result.trip_id, city);
+                    }
+
+                    // Show success state
+                    document.getElementById('loadingState').style.display = 'none';
+                    document.getElementById('successState').style.display = 'block';
+
+                    // Store trip ID for navigation
+                    localStorage.setItem('lastCreatedTripId', result.trip_id);
+                } else {
+                    throw new Error(result.error || 'Failed to create trip');
+                }
+            } catch (error) {
+                console.error('Error creating trip:', error);
+                alert('Error creating trip: ' + error.message);
+                
+            }
+        }
+
+        async function addStopToTrip(tripId, city) {
+            try {
+                await fetch(`http://localhost:5000/api/trips/${tripId}/stops`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        city_id: city.id,
+                        arrival_date: city.arrival_date || document.getElementById('startDate').value,
+                        departure_date: city.departure_date || document.getElementById('endDate').value,
+                        accommodation_budget: city.accommodation_budget,
+                        transport_budget: city.transport_budget
+                    })
+                });
+            } catch (error) {
+                console.error('Error adding stop:', error);
+            }
+        }
+
+        function viewItinerary() {
+            if (createdTripId) {
+                window.location.href = `itinerary.html?trip_id=${createdTripId}`;
+            }
+        }
+
+        function addActivities() {
+            if (createdTripId) {
+                window.location.href = `itinerary-builder.html?trip_id=${createdTripId}`;
+            }
+        }
+
+        function goToDashboard() {
+            window.location.href = 'dashboard.html';
+        }
+
+        function removePhoto() {
+            document.getElementById('coverPhoto').value = '';
+            document.getElementById('photoPreview').style.display = 'none';
+            document.getElementById('previewImage').src = '#';
+        }
+
+        function updateStepIndicator() {
+            document.querySelectorAll('.step-indicator span').forEach(span => {
+                span.textContent = `Step ${currentStep} of 4`;
+            });
+        }
+
+        // Navigation and logout
+        document.addEventListener('DOMContentLoaded', function() {
+            // Logout functionality
+            document.getElementById('logoutBtn')?.addEventListener('click', async () => {
+                try {
+                    await fetch('http://localhost:5000/api/logout', {
+                        method: 'POST',
+                        credentials: 'include'
+                    });
+                    
+                    localStorage.removeItem('user');
+                    window.location.href = '../index.html';
+                } catch (error) {
+                    console.error('Logout error:', error);
+                }
+            });
+
+            // Initialize user info if needed
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (!user) {
+                window.location.href = '../index.html';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - GlobeTrotter</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dashboard">
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2><i class="fas fa-globe-americas"></i> GlobeTrotter</h2>
+        </div>
+        
+        <div class="sidebar-nav">
+            <ul>
+                <li>
+                    <a href="dashboard.html" class="active">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="my-trips.html">
+                        <i class="fas fa-suitcase"></i>
+                        <span>My Trips</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="create-trip.html">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>New Trip</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="explore.html">
+                        <i class="fas fa-compass"></i>
+                        <span>Explore</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="calendar.html">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Calendar</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="budget.html">
+                        <i class="fas fa-chart-pie"></i>
+                        <span>Budget</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="profile.html">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="header">
+            <div class="search-bar">
+                <input type="text" placeholder="Search trips, cities, or activities...">
+            </div>
+            
+            <div class="user-profile">
+                <div class="profile-pic" id="userInitials">JD</div>
+                <div>
+                    <div class="user-name" id="userName">John Doe</div>
+                    <div class="user-email" id="userEmail">john@example.com</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Welcome Section -->
+        <section class="welcome-section">
+            <div class="welcome-message">
+                <h1>Good Morning, Traveler!</h1>
+                <p>Ready to plan your next adventure?</p>
+            </div>
+            
+            <button class="btn btn-primary" id="planNewTrip">
+                <i class="fas fa-plus"></i> Plan New Trip
+            </button>
+        </section>
+
+        <!-- Quick Stats -->
+        <section class="quick-stats">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #4361ee;">
+                        <i class="fas fa-suitcase"></i>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="totalTrips">0</div>
+                        <div class="stat-label">Total Trips</div>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #f72585;">
+                        <i class="fas fa-city"></i>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="citiesVisited">0</div>
+                        <div class="stat-label">Cities Visited</div>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #4cc9f0;">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="totalSpent">$0</div>
+                        <div class="stat-label">Total Spent</div>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #90be6d;">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="upcomingTrips">0</div>
+                        <div class="stat-label">Upcoming Trips</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recent Trips -->
+        <section class="recent-trips">
+            <div class="section-header">
+                <h2>Recent Trips</h2>
+                <a href="my-trips.html" class="view-all">View All <i class="fas fa-arrow-right"></i></a>
+            </div>
+            
+            <div class="trip-grid" id="recentTrips">
+                <!-- Trip cards will be dynamically loaded here -->
+            </div>
+        </section>
+
+        <!-- Popular Destinations -->
+        <section class="popular-destinations">
+            <div class="section-header">
+                <h2>Popular Destinations</h2>
+            </div>
+            
+            <div class="destinations-grid">
+                <div class="destination-card">
+                    <div class="destination-image" style="background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://images.unsplash.com/photo-1502602898657-3e91760cbb34?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80');">
+                        <div class="destination-info">
+                            <h3>Paris</h3>
+                            <p>France</p>
+                            <div class="destination-stats">
+                                <span><i class="fas fa-users"></i> 95% popular</span>
+                                <span><i class="fas fa-dollar-sign"></i> $$$</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="destination-card">
+                    <div class="destination-image" style="background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80');">
+                        <div class="destination-info">
+                            <h3>Tokyo</h3>
+                            <p>Japan</p>
+                            <div class="destination-stats">
+                                <span><i class="fas fa-users"></i> 90% popular</span>
+                                <span><i class="fas fa-dollar-sign"></i> $$$$</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="destination-card">
+                    <div class="destination-image" style="background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://images.unsplash.com/photo-1511739001486-6bfe10ce785f?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80');">
+                        <div class="destination-info">
+                            <h3>New York</h3>
+                            <p>USA</p>
+                            <div class="destination-stats">
+                                <span><i class="fas fa-users"></i> 92% popular</span>
+                                <span><i class="fas fa-dollar-sign"></i> $$$$</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="../js/trips.js"></script>
+    <script>
+        // Update user info
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (user) {
+                document.getElementById('userName').textContent = user.name;
+                document.getElementById('userEmail').textContent = user.email;
+                
+                const initials = user.name.split(' ').map(n => n[0]).join('').toUpperCase();
+                document.getElementById('userInitials').textContent = initials;
+            }
+            
+            // Logout functionality
+            document.getElementById('logoutBtn').addEventListener('click', async () => {
+                try {
+                    await fetch('http://localhost:5000/api/logout', {
+                        method: 'POST',
+                        credentials: 'include'
+                    });
+                    
+                    localStorage.removeItem('user');
+                    window.location.href = '../index.html';
+                } catch (error) {
+                    console.error('Logout error:', error);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
